@@ -1,0 +1,7 @@
+.openai/
+node_modules/
+Elemental.html
+*.zip
+*.tar
+.DS_Store
+Thumbs.db

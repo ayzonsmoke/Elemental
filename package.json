@@ -1,0 +1,14 @@
+{
+  "name": "elemental-aqa",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interactive periodic table for AQA A-level Chemistry",
+  "scripts": {
+    "test": "node test.cjs",
+    "build": "node bundle.cjs",
+    "test:browser": "node browser-test.cjs index.html"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1"
+  }
+}
