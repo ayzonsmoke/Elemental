@@ -1,6 +1,10 @@
 # Elemental
 
-An independent AQA A-level Chemistry study app. Open [index.html](index.html) in a modern browser. The project works at a GitHub Pages repository root or under a subpath. The files in `dist/` also work on their own. The table, charts, quizzes and comparisons work offline. External reading links require an internet connection.
+**[Open Elemental · Interactive periodic table](https://ayzonsmoke.github.io/Elemental/)**
+
+Explore all 118 elements, search for ions and isotopes, and compare bonding and periodic trends for AQA A-level Chemistry.
+
+To use the app offline, download and extract the repository, then open `index.html` in a browser. Only the external reading links need an internet connection.
 
 ## Use
 
