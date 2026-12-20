@@ -41,4 +41,6 @@ Five palettes and reduced motion are available in Settings. Press / to search, F
 
 ## Development
 
+Run `npm run test:motion` with Chrome installed to check electron paths at three viewport sizes and speeds. This test enables animation, measures each electron against its shell in the table and element cards, and checks pause, resume and reduced motion. Use `node motion-test.cjs Elemental.html` for the standalone build.
+
 The checked-in site runs without a build step or external runtime dependencies. Run `node test.cjs` for chemistry checks and `node bundle.cjs` to refresh the root entry point and offline cache version from `dist/index.html` and its dependencies and create the offline `Elemental.html`. Optional UI tests require playwright-core and installed Chrome. Run `node browser-test.cjs` or `node browser-test.cjs Elemental.html` from this folder. Run `node studio-test.cjs` to test the lab and offline service worker in Chrome on a temporary loopback server.

@@ -18,6 +18,7 @@ const pref = readLocal("preferences", {}),
   systemMotion = matchMedia("(prefers-reduced-motion:reduce)");
 let palette = pref.palette || (dark ? "midnight" : "light"),
   speed = pref.speed ?? 1,
+  lastSpeed = speed || pref.lastSpeed || 1,
   quiet = pref.quiet ?? systemMotion.matches,
   temperature = pref.temperature ?? 20;
 let saved = readLocal("saved", []),
@@ -38,6 +39,7 @@ function savePrefs() {
   saveLocal("preferences", {
     palette,
     speed,
+    lastSpeed,
     quiet,
     temperature,
     layer,
@@ -53,7 +55,20 @@ function applyLook() {
   root.dataset.palette = palette;
   root.dataset.motion = quiet ? "reduce" : "full";
   root.dataset.paused = !speed || quiet ? "yes" : "no";
-  root.style.setProperty("--rate", speed || 1);
+  // Pausing must freeze the current angle, including at slow and fast speeds.
+  // If the rate changes, keep the same fraction of each revolution.
+  const oldRate = lastSpeed;
+  if (speed) lastSpeed = speed;
+  const moving =
+    oldRate === lastSpeed
+      ? []
+      : $$(".orbit").flatMap((g) =>
+          g.getAnimations().map((a) => [a, a.currentTime]),
+        );
+  root.style.setProperty("--rate", lastSpeed);
+  for (const [animation, time] of moving) {
+    if (time != null) animation.currentTime = (time * oldRate) / lastSpeed;
+  }
   savePrefs();
 }
 let toastTimer;
@@ -230,7 +245,7 @@ function refreshSpin() {
 function toggleSpin() {
   if (reduced()) {
     quiet = false;
-    speed = speed || 1;
+    speed = speed || lastSpeed;
   } else speed = 0;
   applyLook();
   refreshSpin();

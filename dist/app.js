@@ -155,11 +155,14 @@ modal.onclick = (e) => {
   }
 };
 function atom(e, id) {
+  // CSS rotates each shell around the SVG viewport centre. Keep every
+  // coordinate in that same unshifted space, even for a single electron.
+  const centre = 100;
   let rings = "",
     n = e.shells.length;
   for (let i = 0; i < n; i++) {
     let r = n === 1 ? 72 : 32 + (55 * i) / (n - 1);
-    rings += `<circle r="${r}" fill="none" stroke="currentColor" stroke-opacity=".52" stroke-width="1.15"/>`;
+    rings += `<circle cx="${centre}" cy="${centre}" r="${r}" fill="none" stroke="currentColor" stroke-opacity=".52" stroke-width="1.15"/>`;
     rings +=
       '<g class="orbit" style="--duration:' +
       (16 + i * 9) +
@@ -170,17 +173,17 @@ function atom(e, id) {
       let a =
           (j * Math.PI * 2) / e.shells[i] +
           [0.7, 0.21, -0.85, 0.5, 1.1, 0.7, 2][i],
-        x = r * Math.cos(a),
-        y = r * Math.sin(a),
+        x = centre + r * Math.cos(a),
+        y = centre + r * Math.sin(a),
         rad = n > 4 ? 2.7 : 4.2;
       rings += `<circle cx="${x}" cy="${y}" r="${rad * 2.6}" fill="url(#${id}halo)"/><circle cx="${x}" cy="${y}" r="${rad}" fill="currentColor"/><circle cx="${x - 1}" cy="${y - 1}" r="${rad * 0.39}" fill="white" opacity=".86"/>`;
     }
     rings += "</g>";
   }
-  return `<svg class="atom" viewBox="-100 -100 200 200" role="img" aria-label="${e.name} electrons per shell, ${e.shells.join(", ") || "none"}">
+  return `<svg class="atom" viewBox="0 0 ${centre * 2} ${centre * 2}" role="img" aria-label="${e.name} electrons per shell, ${e.shells.join(", ") || "none"}">
  <defs><radialGradient id="${id}halo"><stop stop-color="currentColor" stop-opacity=".58"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient>
  <radialGradient id="${id}core" cx=".33" cy=".26" r=".77"><stop stop-color="#fffbe9"/><stop offset=".46" stop-color="currentColor"/><stop offset="1" stop-color="currentColor" stop-opacity=".55"/></radialGradient></defs>
- <circle r="55" fill="url(#${id}halo)" opacity=".5"/>${rings}<circle r="${n > 4 ? 12 : 17}" fill="url(#${id}core)"/></svg>`;
+ <circle cx="${centre}" cy="${centre}" r="55" fill="url(#${id}halo)" opacity=".5"/>${rings}<circle cx="${centre}" cy="${centre}" r="${n > 4 ? 12 : 17}" fill="url(#${id}core)"/></svg>`;
 }
 function preview(e) {
   if (!$("#focus") || $("#focus").dataset.z == e.z) return;
