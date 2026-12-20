@@ -4,7 +4,21 @@
 
 Explore all 118 elements, search for ions and isotopes, and compare bonding and periodic trends for AQA A-level Chemistry.
 
-To use the app offline, download and extract the repository, then open `index.html` in a browser. Only the external reading links need an internet connection.
+Open the site once online and check **Settings** for “Ready offline”. On iPad, use Safari’s Share menu and choose **Add to Home Screen**. You can also extract the repository and open `index.html` locally. External reading links need an internet connection.
+
+## Investigations
+
+- [Magnesium ionisation energies](https://ayzonsmoke.github.io/Elemental/#lab/energy/Mg) — select electron 3 and inspect the orbital boxes.
+- [Chlorine spectra](https://ayzonsmoke.github.io/Elemental/#lab/spectra/Cl) — compare Cl⁺ and Cl₂⁺ and edit the isotope abundances.
+- [Water](https://ayzonsmoke.github.io/Elemental/#compare/H/O) and [carbon dioxide](https://ayzonsmoke.github.io/Elemental/#compare/C/O) — compare bond angles, dipoles and electron pairs.
+- [Period 3](https://ayzonsmoke.github.io/Elemental/#trends/p3/ie) — select a bar to explain the trend or choose up to six elements for a custom graph.
+- [3D models](https://ayzonsmoke.github.io/Elemental/#lab/orbitals/Cr/4) — drag or use arrow keys to rotate. Orbital clouds illustrate angular density. Crystal models are finite fragments.
+
+## Personal revision
+
+Use Practice to hide properties, check written answers against original marking points or attempt a timed round. Missed questions are prioritised. Stars, notes, preferences and results are local to this browser. Use Settings to save a JSON backup or Practice to export Anki text cards. Copy links include selected elements and graph properties. Notes and scores stay private unless you share an export.
+
+Five palettes and reduced motion are available in Settings. Press / to search, F for full screen and Space to pause the shells.
 
 ## Use
 
@@ -19,7 +33,7 @@ To use the app offline, download and extract the repository, then open `index.ht
 
 - The table uses rounded AQA-style exam values through Rg. See the [AQA data booklet](https://store.aqa.org.uk/resources/chemistry/AQA-7405-SDB.PDF) and [IUPAC periodic table](https://iupac.org/what-we-do/periodic-table-of-elements/). Square brackets are representative isotope mass numbers. Use your exam paper's data in calculations.
 - [RSC element records](https://periodic-table.rsc.org/) provide physical data, Pauling electronegativities and configurations. Some heavy-element values are estimated. Missing properties are kept blank. The covalent radius is in pm, temperatures in °C and first ionisation energies in kJ per mole. [Element index](https://en.wikipedia.org/wiki/List_of_chemical_elements) for names and symbols.
-- [NIST](https://physics.nist.gov/cgi-bin/Compositions/stand_alone.pl?all=all) provides an isotope selection, supplemented by the bracketed reference examples. There are 357 entries. Many short-lived nuclides are absent.
+- [NIST](https://physics.nist.gov/cgi-bin/Compositions/stand_alone.pl?all=all) provides an isotope selection, supplemented by the bracketed reference examples. There are 357 indexed mass numbers and 84 representative abundance sets for weighted means and simplified mass spectra. Many short-lived nuclides are absent.
 - [Physical chemistry](https://www.aqa.org.uk/subjects/chemistry/a-level/chemistry-7405/specification/subject-content/physical-chemistry) and [inorganic chemistry](https://www.aqa.org.uk/subjects/chemistry/a-level/chemistry-7405/specification/subject-content/inorganic-chemistry) inform the teaching notes. See also [Chemguide on polarisation](https://www.chemguide.co.uk/atoms/bonding/electroneg.html) and [Period 3](https://www.chemguide.co.uk/inorganic/period3/elementsphys.html).
 - Bonding is a teaching model. Named examples take priority, followed by simple charge balancing for common salts and cautious generalisations. The tool does not establish whether a reaction occurs. Other formulae, oxidation states, allotropes and phases may give different results.
 
@@ -27,4 +41,4 @@ To use the app offline, download and extract the repository, then open `index.ht
 
 ## Development
 
-No build step or runtime dependencies. Run `node test.cjs` for chemistry checks and `node bundle.cjs` to refresh the root entry point from `dist/index.html` and create the offline `Elemental.html`. Optional UI tests require playwright-core and installed Chrome. Run `node browser-test.cjs` or `node browser-test.cjs Elemental.html` from this folder.
+The checked-in site runs without a build step or external runtime dependencies. Run `node test.cjs` for chemistry checks and `node bundle.cjs` to refresh the root entry point and offline cache version from `dist/index.html` and its dependencies and create the offline `Elemental.html`. Optional UI tests require playwright-core and installed Chrome. Run `node browser-test.cjs` or `node browser-test.cjs Elemental.html` from this folder. Run `node studio-test.cjs` to test the lab and offline service worker in Chrome on a temporary loopback server.

@@ -88,7 +88,8 @@ const charges = {
 };
 function ionState(e, q) {
   if (q === 0) return { full: e.full, shells: e.shells };
-  if (!charges[e.s]?.includes(q)) return null;
+  if (!(q > 0 && q <= e.z && e.z <= 20) && !charges[e.s]?.includes(q))
+    return null;
   let full;
   if (e.z >= 21 && e.z <= 30) {
     const d = e.z - q - 18;

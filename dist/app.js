@@ -4,6 +4,13 @@ const $ = (q) => document.querySelector(q),
   main = $("main"),
   modal = $("#modal");
 const paths = {
+  lab: "M9 3h6m-5 0v7L4 19q-1 2 2 2h12q3 0 2-2l-6-9V3M8 14h8",
+  pin: "m12 2 3.1 6.4 7 .9-5.1 5 1.3 7-6.3-3.4-6.3 3.4 1.3-7-5.1-5 7-.9Z",
+  full: "M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5",
+  share: "M10 14l4-4m-6 1-3 3a4 4 0 0 0 5 6l4-4m-4-8 4-4a4 4 0 0 1 6 5l-4 4",
+  play: "M7 4l13 8-13 8Z",
+  pause: "M8 5v14M16 5v14",
+  library: "M4 3v18M9 3v18M14 4l6 16",
   table: "M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zM15 15h6v6h-6z",
   compare: "M3 6h7v14H3zM14 4h7v14h-7z",
   trends: "M3 4v16h18M6 15l5-6 4 3 6-8",
@@ -40,6 +47,9 @@ const props = {
   radius: "Covalent radius",
   mp: "Melting point",
   bp: "Boiling point",
+  density: "Density",
+  nb: "Non-bonded radius",
+  aff: "Electron affinity",
 };
 const units = {
   en: "Pauling scale",
@@ -47,6 +57,9 @@ const units = {
   radius: "pm",
   mp: "°C",
   bp: "°C",
+  density: "g cm⁻³",
+  nb: "pm",
+  aff: "kJ mol⁻¹",
 };
 const format = (e, k) =>
   e[k] == null
@@ -55,7 +68,15 @@ const format = (e, k) =>
       ? e[k].toFixed(2)
       : k === "ie"
         ? Math.round(e[k])
-        : +e[k].toFixed(1);
+        : k === "density"
+          ? +e[k].toPrecision(4)
+          : +e[k].toFixed(1);
+const tileValue = (e, k) => {
+  const v = format(e, k);
+  return k === "density" && e[k] != null && e[k] < 0.01
+    ? e[k].toExponential(0)
+    : v;
+};
 const config = (s) => s.replace(/([spdf])(\d+)/g, "$1<sup>$2</sup>");
 const row = (label, value) =>
   `<div class="row"><span>${label}</span><b>${value}</b></div>`;
@@ -92,12 +113,17 @@ $("#guide").onclick = () => guide();
 const nav = {
   table: "Table",
   compare: "Compare",
+  lab: "Lab",
   trends: "Trends",
   quiz: "Practice",
 };
 function go(p) {
   if (modal.open) modal.close();
+  if (typeof stopLive === "function") stopLive();
   page = p;
+  document.body.classList.remove("zen", "exam");
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  window.onresize = null;
   $("nav").innerHTML = Object.entries(nav)
     .map(
       ([k, v]) =>
@@ -105,7 +131,8 @@ function go(p) {
     )
     .join("");
   main.innerHTML = "";
-  ({ table, compare, trends, quiz })[page]();
+  ({ table, compare, lab, trends, quiz })[page]();
+  updateAddress();
   window.scrollTo(0, 0);
 }
 function show(title, body, cls = "") {
@@ -133,6 +160,12 @@ function atom(e, id) {
   for (let i = 0; i < n; i++) {
     let r = n === 1 ? 72 : 32 + (55 * i) / (n - 1);
     rings += `<circle r="${r}" fill="none" stroke="currentColor" stroke-opacity=".52" stroke-width="1.15"/>`;
+    rings +=
+      '<g class="orbit" style="--duration:' +
+      (16 + i * 9) +
+      "s;animation-direction:" +
+      (i % 2 ? "reverse" : "normal") +
+      '">';
     for (let j = 0; j < e.shells[i]; j++) {
       let a =
           (j * Math.PI * 2) / e.shells[i] +
@@ -142,6 +175,7 @@ function atom(e, id) {
         rad = n > 4 ? 2.7 : 4.2;
       rings += `<circle cx="${x}" cy="${y}" r="${rad * 2.6}" fill="url(#${id}halo)"/><circle cx="${x}" cy="${y}" r="${rad}" fill="currentColor"/><circle cx="${x - 1}" cy="${y - 1}" r="${rad * 0.39}" fill="white" opacity=".86"/>`;
     }
+    rings += "</g>";
   }
   return `<svg class="atom" viewBox="-100 -100 200 200" role="img" aria-label="${e.name} electrons per shell, ${e.shells.join(", ") || "none"}">
  <defs><radialGradient id="${id}halo"><stop stop-color="currentColor" stop-opacity=".58"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient>
@@ -152,6 +186,15 @@ function preview(e) {
   if (!$("#focus") || $("#focus").dataset.z == e.z) return;
   const f = $("#focus");
   f.dataset.z = e.z;
+  if (!reduced() && f.animate && f.dataset.ready)
+    f.animate(
+      [
+        { opacity: 0.83, transform: "translateY(3px)" },
+        { opacity: 1, transform: "translateY(0px)" },
+      ],
+      { duration: 190 },
+    );
+  f.dataset.ready = 1;
   f.style.setProperty("--t", colour(e));
   f.innerHTML = `${atom(e, "focus")}<div class="identity"><div class="name"><b>${e.s}</b><strong>${e.name}</strong></div>
  <div class="family">${dot(colour(e))}${families[e.family]}</div>
@@ -160,6 +203,7 @@ function preview(e) {
 }
 const layers = {
   family: "Element family",
+  temperature: "Temperature",
   block: "Electron block",
   state: "Physical state",
   ...props,
@@ -175,6 +219,7 @@ for (let k of Object.keys(props)) {
   bounds[k] = [Math.min(...values), Math.max(...values)];
 }
 function paint(e) {
+  if (layer === "temperature") return phaseColour(e);
   if (buckets[layer])
     return (
       "var(--c" +
@@ -189,6 +234,7 @@ function paint(e) {
   return `color-mix(in oklab,var(--c2),var(--c0) ${t * 100}%)`;
 }
 function legend() {
+  if (layer === "temperature") return temperatureLegend();
   $("#legend").innerHTML = buckets[layer]
     ? buckets[layer]
         .map((v, i) => {
@@ -210,7 +256,7 @@ function table() {
   main.innerHTML = `<div class="toolbar"><div class="title"><h1>Periodic table</h1><span class="badge">AQA A-level</span></div>
  <div class="controls"><div class="finder">${icon("search", 20)}<input id="find" type="text" aria-label="Find an element" placeholder="Name, symbol, number or mass" autocomplete="off" spellcheck="false"><button aria-label="Clear search" id="clear" hidden>${icon("close")}</button><kbd>/</kbd><div id="matches" hidden></div></div>
  ${dropdown("layer", "Colour table by", Object.entries(layers), layer, "layers")}<button class="btn" id="filters">${icon("filter")}Filters<span></span></button></div></div>
- <div id="applied" aria-live="polite"></div><div id="mobilePreview"></div>
+ <div id="extraTools"></div><div id="applied" aria-live="polite"></div><div id="mobilePreview"></div>
  <div class="viewSwitch"><button id="toggleList" aria-pressed="${listMode}">${icon("table", 15)} ${listMode ? "Show table" : "List view"}</button><span>${listMode ? "Choose an element for details" : "Swipe to explore groups"}</span></div>
  <div id="results" hidden></div>
  <div class="scroll"><div class="grid">
@@ -227,9 +273,10 @@ function table() {
    )
    .join("")}
  ${[8, 9].map((f, i) => `<button class="series s${i}" data-key="family" data-val="${f}" style="--t:var(--c${f});grid-column:4;grid-row:${7 + i}"><small>${i ? "89–103" : "57–71"}</small>${i ? "Ac–Lr" : "La–Lu"}</button><button class="serial" style="--t:var(--c${f});grid-column:2/5;grid-row:${10 + i}" data-key="family" data-val="${f}">${families[f]}<span></span></button>`).join("")}
- ${elements.map((e) => `<button class="tile" data-z="${e.z}" aria-label="${e.z} ${e.name}, ${e.s}" style="grid-column:${e.family >= 8 ? e.z - (e.family === 8 ? 57 : 89) + 5 : e.group + 1};grid-row:${e.family >= 8 ? e.family + 2 : e.period + 1};--t:${paint(e)}"><small>${e.z}</small><b>${e.s}</b><span class="elname">${e.name}</span><span class="mass">${props[layer] ? format(e, layer) : e.ar}</span></button>`).join("")}
+ ${elements.map((e) => `<button class="tile" data-z="${e.z}" aria-label="${e.z} ${e.name}, ${e.s}" style="grid-column:${e.family >= 8 ? e.z - (e.family === 8 ? 57 : 89) + 5 : e.group + 1};grid-row:${e.family >= 8 ? e.family + 2 : e.period + 1};--t:${paint(e)}"><small>${e.z}</small><b>${e.s}</b><span class="elname">${e.name}</span><span class="mass">${props[layer] ? tileValue(e, layer) : e.ar}</span></button>`).join("")}
  <div id="focus"></div></div></div>
- <div id="legend"></div><footer><button id="scheme">${icon("swap", 16)}${aqa ? "AQA" : "IUPAC"} groups</button><span>Choose a group or period number to isolate it</span><button id="sources">${icon("info", 16)}Data &amp; sources</button></footer>`;
+ <div id="legend"></div><div id="shelf"></div><footer><button id="scheme">${icon("swap", 16)}${aqa ? "AQA" : "IUPAC"} groups</button><span>Choose a group or period number to isolate it</span><button id="sources">${icon("info", 16)}Data &amp; sources</button></footer>`;
+  tableTools();
   const mq = matchMedia("(max-width: 900px)");
   function move() {
     if ($("#focus"))
@@ -255,7 +302,7 @@ function table() {
   $("#filters").onclick = filterDialog;
   $("#layer").onchange = (e) => {
     layer = e.target.value;
-    table();
+    paintLayer();
   };
   $(".grid").onpointerover = (ev) => {
     let z = ev.target.closest(".tile")?.dataset.z;
@@ -312,6 +359,7 @@ function matchesFilter(e) {
   return Object.entries(filters).every(([k, v]) => e[k] == v);
 }
 function update() {
+  savePrefs();
   const searching = !!$("#find").value.trim();
   const subset = elements.filter(matchesFilter);
   if (subset.length && !subset.includes(active) && !searching)
@@ -367,18 +415,26 @@ function update() {
       `<button class="btn mini" id="isolate">${listMode ? "Back to table" : "Isolate results"}</button>`,
     );
   if (listMode) {
-    const key = props[layer] ? layer : "en";
+    const key = props[layer] ? layer : "en",
+      heat = layer === "temperature";
     $("#results").innerHTML =
-      `<div class="listHead"><span>Element</span><span>Mass</span><span>${props[key]}<small>${units[key]}</small></span></div>` +
+      `<div class="listHead"><span>Element</span><span>Mass</span><span>${heat ? "State" : props[key]}<small>${heat ? temperature + " °C" : units[key]}</small></span></div>` +
       displayed
         .map(
           (e) =>
-            `<button class="resultRow ${e === (hits[hitIndex]?.e || active) ? "chosen" : ""}" style="--t:${colour(e)}" data-list="${e.z}"><span><small>${e.z}</small><b>${e.s}</b>${e.name}</span><span>${e.ar}</span><span>${format(e, key)}</span></button>`,
+            `<button class="resultRow ${e === (hits[hitIndex]?.e || active) ? "chosen" : ""}" style="--t:${colour(e)}" data-list="${e.z}"><span><small>${e.z}</small><b>${e.s}</b>${e.name}</span><span>${e.ar}</span><span>${heat ? phase(e) : format(e, key)}</span></button>`,
         )
         .join("");
   }
 
-  if (count && !searching && subset.length) reveal(active);
+  if (count && !searching && subset.length) {
+    reveal(active);
+    $("#applied").insertAdjacentHTML(
+      "beforeend",
+      '<button id="plotSelection" class="tag">Graph selection</button>',
+    );
+    $("#plotSelection").onclick = () => plotSelection(subset);
+  }
 }
 function filterName(k, v) {
   return {

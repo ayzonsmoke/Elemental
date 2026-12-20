@@ -63,6 +63,7 @@ const courses = {
 let topic = "p3",
   metric = "ie";
 function trends() {
+  if (topic === "custom") return customChart();
   let [name, syms, notes] = courses[topic],
     list = syms.split(" ").map(bySymbol);
   let vals = list.map((e) => e[metric]).filter((n) => n !== null),
@@ -74,9 +75,12 @@ function trends() {
  <div class="controls">${dropdown(
    "topic",
    "Select group or period",
-   Object.entries(courses).map(([k, c]) => [k, c[0]]),
+   [
+     ...Object.entries(courses).map(([k, c]) => [k, c[0]]),
+     ["custom", "Custom graph"],
+   ],
    topic,
- )}${dropdown("metric", "Property", Object.entries(props), metric, "trends")}</div>
+ )}${dropdown("metric", "Property", Object.entries(props).slice(0, 5), metric, "trends")}</div>
  <article class="graph"><h2>${props[metric]} <span class="dimtext">· ${units[metric]}</span></h2>
  <div class="bars" style="--zero:${zero}%">${list
    .map((e) => {
@@ -89,6 +93,8 @@ function trends() {
      "",
    )}</div><p class="hint">Select a bar for element details. ${vals.length < list.length ? "A dash means no value is plotted." : ""}</p></article>
  <article><div class="eyebrow">${name}</div><h2>Explain the trend</h2><p>${notes[metric]}</p></article></div>`;
+  enhanceTrends(list);
+  updateAddress();
   $("#topic").onchange = (ev) => {
     topic = ev.target.value;
     trends();
@@ -228,46 +234,3 @@ function shuffle(items) {
   }
   return a;
 }
-let questions = [],
-  at = 0,
-  answers = [],
-  choices = [];
-function start(items) {
-  questions = items;
-  at = 0;
-  answers = [];
-  choices = items.map((q) => shuffle(q.slice(1, 5)));
-  quiz();
-}
-function quiz() {
-  if (!questions.length) return start(shuffle(bank).slice(0, 5));
-  let wrong = questions.filter((q, i) => answers[i] && answers[i] !== q[1]),
-    score = answers.length - wrong.length,
-    q = questions[at],
-    answer = answers[at];
-  main.innerHTML = `<div class="study test">${heading("Quick practice", "AQA A-level Chemistry · Atomic structure, bonding and periodicity")}
- <article>${
-   !q
-     ? `<h2>${score} out of ${questions.length} correct</h2><p>${wrong.length ? "Try the missed questions again to check your understanding." : "You answered every question correctly."}</p><div class="actions"><button class="btn primary" id="fresh">New questions</button>${wrong.length ? '<button class="btn" id="retry">Retry missed questions</button>' : ""}</div>`
-     : `
- <div class="row"><span>Question ${at + 1} of ${questions.length}</span><b>${score} correct</b></div><progress value="${answers.length}" max="${questions.length}"></progress><h2>${q[0]}</h2>
- ${choices[at].map((v, i) => `<button class="answer ${answer ? (v === q[1] ? "right" : answer === v ? "wrong" : "") : ""}" ${answer ? "disabled" : ""}><span>${"ABCD"[i]}</span>${v}</button>`).join("")}
- ${answer ? `<div role="status"><h3>${answer === q[1] ? "Correct" : "Correct answer · " + q[1]}</h3><p>${q[5]}</p></div><button class="btn primary" id="next">${at + 1 === questions.length ? "See results" : "Next question"}</button>` : ""}`
- }</article></div>`;
-  $$(".answer").forEach(
-    (b, i) =>
-      (b.onclick = () => {
-        answers[at] = choices[at][i];
-        quiz();
-        $("#next").focus();
-      }),
-  );
-  if ($("#next"))
-    $("#next").onclick = () => {
-      at++;
-      quiz();
-    };
-  if ($("#fresh")) $("#fresh").onclick = () => start(shuffle(bank).slice(0, 5));
-  if ($("#retry")) $("#retry").onclick = () => start(shuffle(wrong));
-}
-go("table");

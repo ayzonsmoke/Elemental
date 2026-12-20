@@ -1,4 +1,5 @@
 function detail(e, a, charge = 0) {
+  remember(e);
   let [structure, reason] = elemental(e);
   let first =
     a ||
@@ -52,13 +53,13 @@ function detail(e, a, charge = 0) {
    charge,
  )}</label></div>
  <div id="nucleons" aria-live="polite"></div><p>Mass number counts protons and neutrons. A charge changes only the number of electrons. Some charge choices are for counting practice only.</p></section>
- <section><h3>Physical data</h3>${Object.keys(props)
+ <section><details><summary>Physical data</summary>${Object.keys(props)
    .map((k) =>
      row(props[k], e[k] == null ? "—" : format(e, k) + " " + units[k]),
    )
    .join("")}
  ${inSet(e, "C As") ? "<p>At atmospheric pressure this element sublimes.</p>" : ""}
- <p><a href="https://periodic-table.rsc.org/element/${e.z}/${e.name.toLowerCase()}" target="_blank" rel="noopener noreferrer">Royal Society of Chemistry · ${e.name}</a></p></section>`,
+ <p><a href="https://periodic-table.rsc.org/element/${e.z}/${e.name.toLowerCase()}" target="_blank" rel="noopener noreferrer">Royal Society of Chemistry · ${e.name}</a></p><p class="hint">Electron affinity is the energy released on electron gain. Carbon density is for diamond. A dash indicates missing or inapplicable data.</p></details></section>`,
   );
   function counts() {
     const m = +$("#isotope").value,
@@ -80,6 +81,7 @@ function detail(e, a, charge = 0) {
     $("#electronic").innerHTML = ion
       ? `<p class="config">${ion.full ? config(ion.full) : "No electrons"}</p>${row("Shells", ion.shells.join(", ") || "None")}${q ? row("Neutral " + e.s, config(e.conf)) : ""}${q > 0 && e.z >= 21 && e.z <= 30 ? "<p>Remove electrons from 4s before 3d when forming this ion.</p>" : ""}`
       : "<p>Only particle counts are shown for this charge. A stable ion with this charge may not exist.</p>";
+    renderBoxes(e, ion, q);
     $("#nucleons").innerHTML = `<div class="chips">${[
       ["Protons", e.z],
       ["Neutrons", m - e.z],
@@ -89,7 +91,7 @@ function detail(e, a, charge = 0) {
       .join("")}</div>
  <p>Neutrons = ${m} − ${e.z} = ${m - e.z}. Electrons = ${e.z} ${q < 0 ? "+" : "−"} ${Math.abs(q)} = ${e.z - q}.</p>`;
   }
-  if (a || charge) $(".detailhero").after($("#isotopePanel"));
+  enhanceCard(e);
   $("#isotope").onchange = $("#charge").onchange = counts;
   counts();
 }
@@ -97,8 +99,8 @@ function guide(sources = false) {
   const data = `<section id="refs"><h3>Data &amp; sources</h3>
  <p>Independent revision tool for AQA 7405. Check your exam insert for the values to use in calculations.</p>
  <p><a href="https://store.aqa.org.uk/resources/chemistry/AQA-7405-SDB.PDF" target="_blank" rel="noopener">AQA data booklet</a> · The supplied reference sets the main-group labels and rounded masses through Rg. Brackets indicate one isotope’s mass number. The last seven elements extend it to <a href="https://iupac.org/what-we-do/periodic-table-of-elements/" target="_blank" rel="noopener">IUPAC’s 118 elements</a>.</p>
- <p><a href="https://periodic-table.rsc.org/" target="_blank" rel="noopener">Royal Society of Chemistry</a> · Pauling electronegativities, ground-state configurations, selected oxidation states and physical data. The radius shown is covalent. Ionisation energies are rounded. A dash means unavailable. Values for very heavy elements can be theoretical.</p>
- <p><a href="https://physics.nist.gov/cgi-bin/Compositions/stand_alone.pl?all=all" target="_blank" rel="noopener">NIST isotopic compositions</a> · ${elements.reduce((n, e) => n + e.iso.length, 0)} selected mass numbers, including bracketed examples. The index does not cover every radioactive isotope or imply equal abundances.</p>
+ <p><a href="https://periodic-table.rsc.org/" target="_blank" rel="noopener">Royal Society of Chemistry</a> · Pauling electronegativities, ground-state configurations, selected oxidation states and physical data. Radii are in pm. The temperature tool uses approximate phase boundaries at 1 atm. Density depends on conditions and allotrope. The ionisation graph shows up to eight successive values rounded to the nearest kJ mol⁻¹. A dash means unavailable. Values for very heavy elements can be theoretical.</p>
+ <p><a href="https://physics.nist.gov/cgi-bin/Compositions/stand_alone.pl?all=all" target="_blank" rel="noopener">NIST isotopic compositions</a> · ${elements.reduce((n, e) => n + e.iso.length, 0)} selected mass numbers, including bracketed examples. The isotope lab includes 84 representative natural compositions. Abundances vary with sample origin. The index omits many short-lived nuclides.</p>
  <p>AQA <a href="https://www.aqa.org.uk/subjects/chemistry/a-level/chemistry-7405/specification/subject-content/physical-chemistry" target="_blank" rel="noopener">physical chemistry</a> and <a href="https://www.aqa.org.uk/subjects/chemistry/a-level/chemistry-7405/specification/subject-content/inorganic-chemistry" target="_blank" rel="noopener">inorganic chemistry</a> · Sections 3.1.1, 3.1.3 and 3.2.1–3.2.3. Further reading on <a href="https://www.chemguide.co.uk/atoms/bonding/electroneg.html" target="_blank" rel="noopener">electronegativity and polarisation</a>.</p></section>`;
   show(
     sources ? "Reference notes" : "Using Elemental",
@@ -108,7 +110,7 @@ function guide(sources = false) {
  <p>Each tile shows atomic number at top left and relative mass at top right. Change the colour menu to replace mass with another property. The table preview shows a neutral atom. In Details, selecting a supported charge updates the diagram and configuration together. It is schematic.</p></section>
  <section><h3>Focus on a family</h3><p>Choose any group, period or legend label. Choose it again to clear it. Filters combine. In AQA mode, (3)–(12) denote IUPAC d-block columns. Group 7 is the halogens, Group 0 the noble gases. Use Filters to switch numbering.</p>
  <p>Hydrogen sits above Group 1 but is not an alkali metal. La and Ac are included in the Group 3 column filter. Family colours are a classroom convention. The transition block includes Sc and Zn, which do not form common ions with partially filled d subshells.</p></section>
- <section><h3>Compare bonding</h3><p>Open a tile and choose Compare. Pick the other element by name or symbol. A larger electronegativity difference usually means a more polar bond. You also need the formula and structure to judge the bonding and overall polarity.</p></section>`) +
+ <section><h3>Compare bonding</h3><p>Open a tile and choose Compare. Pick the other element by name or symbol. A larger electronegativity difference usually means a more polar bond. You also need the formula and structure to judge the bonding and overall polarity.</p></section><section><h3>Try a guided investigation</h3><p>Choose Period 3, then Graph selection. Open the aluminium bar and compare its electron configuration with magnesium. In Lab, select Ionisation and switch between electrons 2 and 3 for magnesium. Notice the change in shell.</p><p>In Isotopes &amp; spectra, choose Cl and switch from Cl⁺ to Cl₂⁺. Repeat for Br. In Practice, use Mark by mark to check a written explanation.</p></section>`) +
       data,
   );
 }
@@ -160,6 +162,8 @@ function compare() {
  </article><article class="bond"><div class="eyebrow">${a === b ? "Pure element" : formula ? "Example · " + formula : "Bonding guide"}</div><h2>${kind}</h2><p>${why}</p>${a === b ? "" : '<p class="hint">A pair alone does not guarantee a reaction or a unique product.</p>'}</article></div>
  <div class="two singles" ${a === b ? "hidden" : ""}>${pair.map((e) => `<article><h3 style="color:${colour(e)}">Pure ${e.name.toLowerCase()} · ${elemental(e)[0]}</h3><p>${elemental(e)[1]}</p><button class="btn" data-detail="${e.z}">${e.name} details</button></article>`).join("")}</div>
  <article class="comparedata"><h2>Side by side</h2>${[["Element", (e) => e.s], ["Atomic number", (e) => e.z], ["Mass on table", (e) => e.ar], ["Configuration", (e) => config(e.conf)], ["State at 20 °C", (e) => e.state], ...Object.keys(props).map((k) => [props[k] + " (" + units[k] + ")", (e) => format(e, k)])].map(([l, f]) => `<div><b>${f(a)}</b><span>${l}</span><b>${f(b)}</b></div>`).join("")}</article></div>`;
+  addBondTools(a, b, kind, formula);
+  updateAddress();
   $$(".choice").forEach((b, i) => (b.onclick = () => picker(i)));
   $("#swap").onclick = () => {
     pair.reverse();

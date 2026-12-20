@@ -10,7 +10,13 @@
     />
     <link rel="stylesheet" href="dist/styles.css" />
     <link rel="stylesheet" href="dist/views.css" />
-  </head>
+    <link rel="stylesheet" href="dist/studio.css" />
+    <meta name="theme-color" content="#0c1017" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<link rel="icon" href="icon-192.png" />
+</head>
   <body>
     <header>
       <div class="wrap bar">
@@ -42,6 +48,7 @@
         </button>
         <nav></nav>
         <div class="tools">
+          <button id="settings" aria-label="Settings" title="Settings"></button>
           <button id="guide" title="Guide and sources"></button
           ><button id="theme"></button>
         </div>
@@ -51,8 +58,15 @@
     <dialog id="modal" aria-labelledby="modalTitle"></dialog>
     <script src="dist/data.js"></script>
     <script src="dist/chemistry.js"></script>
+    <script src="dist/reference.js"></script>
     <script src="dist/app.js"></script>
     <script src="dist/study.js"></script>
     <script src="dist/practice.js"></script>
+    <script src="dist/studio.js"></script>
+    <script src="dist/graphics.js"></script>
+    <script src="dist/bonds.js"></script>
+    <script src="dist/experiments.js"></script>
+    <script src="dist/revision.js"></script>
+    <script src="dist/start.js"></script>
   </body>
 </html>
