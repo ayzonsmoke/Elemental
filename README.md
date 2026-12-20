@@ -2,6 +2,8 @@
 
 **[Open Elemental · Interactive periodic table](https://ayzonsmoke.github.io/Elemental/)**
 
+[![Elemental interactive periodic table for AQA A-level Chemistry showing all 118 elements and magnesium’s electron shells](elemental-preview.png)](https://ayzonsmoke.github.io/Elemental/)
+
 Explore all 118 elements, search for ions and isotopes, and compare bonding and periodic trends for AQA A-level Chemistry.
 
 Open the site once online and check **Settings** for “Ready offline”. On iPad, use Safari’s Share menu and choose **Add to Home Screen**. You can also extract the repository and open `index.html` locally. External reading links need an internet connection.
