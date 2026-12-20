@@ -7,7 +7,7 @@ const server = http.createServer((req, res) => {
     req.url.split("?")[0].slice("/Elemental/".length) || "index.html";
   if (
     !req.url.startsWith("/Elemental/") ||
-    !/^((dist\/)?[a-zA-Z0-9-]+\.(js|html|css|png|webmanifest))$/.test(name) ||
+    !/^((dist\/)?[a-zA-Z0-9-]+\.(js|html|css|png|webp|webmanifest))$/.test(name) ||
     !fs.existsSync(name)
   ) {
     res.writeHead(404);
@@ -21,6 +21,7 @@ const server = http.createServer((req, res) => {
       css: "text/css",
       html: "text/html",
       png: "image/png",
+      webp: "image/webp",
       webmanifest: "application/manifest+json",
     }[name.split(".").pop()],
   );

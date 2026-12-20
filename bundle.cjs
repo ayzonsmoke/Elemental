@@ -10,7 +10,9 @@ const html = read("index.html")
   .replace(
     /<script src="([\w.]+)"><\/script>/g,
     (_, file) => "<script>\n" + read(file) + "\n</script>",
-  );
+  )
+  .replaceAll('url("orbit.webp")', () => 'url("data:image/webp;base64,' +
+    fs.readFileSync(path.join(__dirname,"dist","orbit.webp")).toString("base64") + '")');
 if (html.includes("<script src=") || html.includes('<link rel="stylesheet"'))
   throw new Error("Missing inline assets");
 fs.writeFileSync(process.argv[2] || "Elemental.html", html);
@@ -26,6 +28,7 @@ entry = entry.replace(
 fs.writeFileSync(path.join(__dirname, "index.html"), entry);
 const files = [
   "index.html",
+  "dist/orbit.webp",
   "manifest.webmanifest",
   "icon-192.png",
   "icon-512.png",

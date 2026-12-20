@@ -1,8 +1,6 @@
-# Elemental
+[![Elemental — open the interactive periodic table for AQA A-level Chemistry](elemental-banner.jpg)](https://ayzonsmoke.github.io/Elemental/)
 
 **[Open Elemental · Interactive periodic table](https://ayzonsmoke.github.io/Elemental/)**
-
-[![Elemental interactive periodic table for AQA A-level Chemistry showing all 118 elements and magnesium’s electron shells](elemental-preview.png)](https://ayzonsmoke.github.io/Elemental/)
 
 Explore all 118 elements, search for ions and isotopes, and compare bonding and periodic trends for AQA A-level Chemistry.
 

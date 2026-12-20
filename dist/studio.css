@@ -831,3 +831,58 @@ article .quick button {
 [data-motion="reduce"] .cardNav button:hover {
   transform: none;
 }
+
+/* Keep the art outside the scrollable element grid and search results. */
+body:not(.zen) .toolbar {
+  padding-block: 14px 8px;
+}
+body:not(.zen) .toolbar .title {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #020c15;
+  color: #f2f9ff;
+  padding: 0 20px;
+  height: clamp(90px, 11vh, 124px);
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 4px;
+}
+body:not(.zen) .toolbar .title::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg,#020c15 0%,transparent 56%),url("orbit.webp") right center / auto 118% no-repeat;
+}
+body:not(.zen) .toolbar .badge {
+  display: block;
+  padding: 0;
+  border: none;
+  color: #80efd1;
+  font-size: 12px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+body:not(.zen) .toolbar .controls { flex-shrink: 0 }
+@media(max-width:1150px) {
+  body:not(.zen) .toolbar .title {height:86px;padding:0 14px}
+  .toolbar h1 {font-size:24px}
+}
+@media(max-width:960px) {
+  body:not(.zen) .toolbar {display:block}
+  body:not(.zen) .toolbar .controls {margin-top:12px}
+}
+@media(max-width:700px) {
+  body:not(.zen) .toolbar .title {height:clamp(82px,25vw,110px)}
+  .toolbar h1 {font-size:clamp(20px,6vw,28px)}
+  body:not(.zen) .toolbar .badge {font-size:10px}
+}
+@media(min-width:961px) and (max-height:820px) {
+  body:not(.zen) .toolbar {padding-block:8px 4px}
+  body:not(.zen) .toolbar .title {height:76px}
+}
