@@ -19,7 +19,7 @@ const assert = require("node:assert/strict");
       fill = (s, v) => p.fill(s, v);
     await p.goto(
       require("node:url").pathToFileURL(
-        require("node:path").resolve(process.argv[2] || "dist/index.html"),
+        require("node:path").resolve(process.argv[2] || "index.html"),
       ).href,
     );
     assert.equal(await p.locator(".tile").count(), 118);
