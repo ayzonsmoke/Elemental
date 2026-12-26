@@ -6,7 +6,7 @@
   "scripts": {
     "test": "node test.cjs",
     "build": "node bundle.cjs",
-    "test:browser": "node browser-test.cjs index.html",
+    "test:browser": "node browser-test.cjs",
     "test:motion": "node motion-test.cjs",
     "test:studio": "node studio-test.cjs"
   },
